@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -46,6 +47,8 @@ func bfs(urlStr string, maxDepth int, render bool) []string {
 				continue
 			}
 			seen[url] = struct{}{}
+			// Another page at this depth may have queued this URL again.
+			delete(newQueue, url)
 			links, err := get(url, render)
 			if err != nil {
 				// fmt.Printf("failed to get url from %s\n", url)
@@ -56,6 +59,9 @@ func bfs(urlStr string, maxDepth int, render bool) []string {
 					newQueue[link] = struct{}{}
 				}
 			}
+		}
+		if i == maxDepth && len(newQueue) > 0 {
+			log.Printf("sitemap: reached depth limit %d with %d unvisited URLs", maxDepth, len(newQueue))
 		}
 	}
 
